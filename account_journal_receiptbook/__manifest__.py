@@ -6,10 +6,11 @@
     "author": "aceleradora.la",
     "website": "https://aceleradora.la",
     "license": "AGPL-3",
-    # account_payment_pro (adhoc) is what adds account.payment.receiptbook and
-    # the payment's receiptbook_id / use_payment_pro / is_internal_transfer
-    # fields. Rename this if your installation uses a different technical name.
-    "depends": ["account_payment_pro"],
+    # account_payment_pro_receiptbook (adhoc, repo ingadhoc/account-payment)
+    # is what defines account.payment.receiptbook, the payment's
+    # receiptbook_id field and its _compute_receiptbook. Rename this if your
+    # installation provides the receipt books through a different module.
+    "depends": ["account_payment_pro_receiptbook"],
     "data": [
         "views/account_journal_views.xml",
     ],
