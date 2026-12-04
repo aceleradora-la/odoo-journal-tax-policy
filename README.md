@@ -88,24 +88,27 @@ diario se elige recién en la factura.
 `account_journal_receiptbook` es un módulo aparte del mismo repo que agrega la misma idea
 —configurar algo **a nivel de diario**— pero para los **talonarios de los pagos**.
 
-Depende de `account_payment_pro` (adhoc), que es el que aporta el campo **Talonario de
-Recibos** (`account.payment.receiptbook_id`) en el pago. El módulo principal
+Depende de `account_payment_pro_receiptbook` (adhoc, repo `ingadhoc/account-payment`),
+que es el que define `account.payment.receiptbook`, el campo **Talonario de Recibos**
+(`receiptbook_id`) del pago y su compute `_compute_receiptbook`. El módulo principal
 `account_journal_tax_policy` **no** se toca ni depende de él.
 
-En el diario (tipo Banco o Efectivo), pestaña *Configuración avanzada*, agrega dos campos:
+En el diario (tipo Banco o Efectivo, con talonarios activados en la compañía), pestaña
+*Configuración avanzada*, agrega dos campos:
 
 - **Talonario de Recibos** — se propone en los cobros (*Recibir*, pagos de cliente).
 - **Talonario de Órdenes de Pago** — se propone en los pagos (*Enviar*, pagos de proveedor).
 
-Comportamiento: al elegir el diario (o cambiar entre *Enviar*/*Recibir*) en un pago en
-borrador, el `receiptbook_id` del pago se actualiza con el talonario mapeado. Es solo un
-valor por defecto: **el usuario puede cambiarlo a mano** y no se vuelve a pisar hasta que
-cambie el diario otra vez. No actúa sobre transferencias internas ni sobre pagos ya
-confirmados. Aplica tanto en la interfaz (onchange) como por código (`create`/`write`),
-respetando un `receiptbook_id` explícito pasado en el mismo `write` o en la creación.
+Comportamiento: `receiptbook_id` ya es un campo **computado** en adhoc (toma el primer
+talonario del partner_type + compañía, solo si está vacío). Este módulo **extiende ese
+compute** agregando `journal_id` a los `@api.depends`: cuando el diario del pago mapea un
+talonario, ese gana. Así, al elegir el diario (o cambiar entre *Enviar*/*Recibir*) el
+talonario propuesto se actualiza, pero sigue siendo un default **editable**: la elección
+manual se mantiene hasta que cambie alguna dependencia (diario, tipo de contacto,
+compañía). No actúa sobre transferencias internas ni cuando la compañía no usa talonarios.
 
-> El nombre técnico de la dependencia (`account_payment_pro`) puede variar según la
-> instalación; si en tu base el modelo `account.payment.receiptbook` lo aporta otro
+> El nombre técnico de la dependencia (`account_payment_pro_receiptbook`) puede variar
+> según la instalación; si en tu base `account.payment.receiptbook` lo aporta otro
 > módulo, ajustá `depends` en el manifest.
 
 ## Cómo funciona por dentro
