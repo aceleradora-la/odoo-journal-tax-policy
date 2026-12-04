@@ -5,7 +5,7 @@ documentos emitidos con ese diario llevan impuestos o no.
 
 | | |
 |---|---|
-| **Módulos** | `account_journal_tax_policy` · `sale_journal_tax_policy` |
+| **Módulos** | `account_journal_tax_policy` · `sale_journal_tax_policy` · `account_journal_receiptbook` |
 | **Licencia** | AGPL-3 |
 | **Versiones** | 17.0, 18.0, 19.0 — Community y Enterprise (ver [Ramas](#ramas)) |
 
@@ -82,6 +82,31 @@ diario de ventas con la secuencia más baja y no queremos adivinar cuál es.
 
 No aplica a compras: `purchase.order` no tiene campo de diario en Odoo estándar; ahí el
 diario se elige recién en la factura.
+
+## Talonarios por diario (pagos)
+
+`account_journal_receiptbook` es un módulo aparte del mismo repo que agrega la misma idea
+—configurar algo **a nivel de diario**— pero para los **talonarios de los pagos**.
+
+Depende de `account_payment_pro` (adhoc), que es el que aporta el campo **Talonario de
+Recibos** (`account.payment.receiptbook_id`) en el pago. El módulo principal
+`account_journal_tax_policy` **no** se toca ni depende de él.
+
+En el diario (tipo Banco o Efectivo), pestaña *Configuración avanzada*, agrega dos campos:
+
+- **Talonario de Recibos** — se propone en los cobros (*Recibir*, pagos de cliente).
+- **Talonario de Órdenes de Pago** — se propone en los pagos (*Enviar*, pagos de proveedor).
+
+Comportamiento: al elegir el diario (o cambiar entre *Enviar*/*Recibir*) en un pago en
+borrador, el `receiptbook_id` del pago se actualiza con el talonario mapeado. Es solo un
+valor por defecto: **el usuario puede cambiarlo a mano** y no se vuelve a pisar hasta que
+cambie el diario otra vez. No actúa sobre transferencias internas ni sobre pagos ya
+confirmados. Aplica tanto en la interfaz (onchange) como por código (`create`/`write`),
+respetando un `receiptbook_id` explícito pasado en el mismo `write` o en la creación.
+
+> El nombre técnico de la dependencia (`account_payment_pro`) puede variar según la
+> instalación; si en tu base el modelo `account.payment.receiptbook` lo aporta otro
+> módulo, ajustá `depends` en el manifest.
 
 ## Cómo funciona por dentro
 
