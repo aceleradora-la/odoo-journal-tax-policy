@@ -11,8 +11,9 @@
                  lines our group up with the neighbouring ones. The books only
                  make sense on the journals that register payments. -->
             <xpath expr="//page[@name='advanced_settings']/group" position="inside">
+                <field name="use_receiptbook" invisible="1"/>
                 <group name="journal_receiptbook" string="Receipt Books"
-                       invisible="type not in ('bank', 'cash')">
+                       invisible="type not in ('bank', 'cash') or not use_receiptbook">
                     <field name="inbound_receiptbook_id"/>
                     <field name="outbound_receiptbook_id"/>
                 </group>
